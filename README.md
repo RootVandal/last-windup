@@ -191,3 +191,4 @@
 
 - [RootVandal](https://github.com/RootVandal)
 - [talantisheee](https://github.com/talantisheee)
+- и другие члены команды
