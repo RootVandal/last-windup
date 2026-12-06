@@ -70,8 +70,9 @@
 
 ## Запуск
 
-Готовая сборка (Windows x64, редактор не нужен): распаковать архив `LastWindup-Win64.zip`
-и запустить `LastWindup.exe`. Архив весит 221 МБ и в репозитории не хранится.
+Готовая сборка (Windows x64, редактор не нужен): скачать `LastWindup-Win64.zip` из раздела
+[Releases](https://github.com/RootVandal/last-windup/releases/latest), распаковать и запустить `LastWindup.exe`.
+Архив весит 221 МБ.
 
 Из исходников:
 
