@@ -10,4 +10,6 @@ namespace LWSettings
 	float GetMusic();
 	void SetSound(float Value);
 	void SetMusic(float Value);
+
+	inline bool bInvincible = false;
 }

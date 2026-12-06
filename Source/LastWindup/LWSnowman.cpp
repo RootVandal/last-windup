@@ -68,68 +68,36 @@ void ALWSnowman::Setup(ALWGameMode* InGame, ELWKind InKind, bool bRise, bool bIn
 
 void ALWSnowman::BuildDrummer()
 {
-	const FLinearColor Snow = LWCol::Snow;
-	Game->AddPart(this, Fig, ELWShape::Sphere, FVector(0, 0, 48), NoRot, FVector(96), Snow, ELWMat::Snow);
-	Game->AddPart(this, Fig, ELWShape::Sphere, FVector(0, 0, 112), NoRot, FVector(72), Snow, ELWMat::Snow);
-	Game->AddPart(this, Fig, ELWShape::Cylinder, FVector(0, 0, 139), NoRot, FVector(52, 52, 10), LWCol::Carmine, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, Fig, ELWShape::Sphere, FVector(34, 0, 122), NoRot, FVector(8), LWCol::Brass, ELWMat::Brass, false, false, false);
+	const FLWRig Rig = Game->AddChar(this, Fig, ELWChar::Snowman, FVector::ZeroVector, NoRot, 0.8f);
+	HeadPivot = Rig.Bone(TEXT("Head"));
+	ArmL = Rig.Bone(TEXT("ArmL"));
+	ArmR = Rig.Bone(TEXT("ArmR"));
 
-	HeadPivot = Game->AddPivot(this, Fig, FVector(0, 0, 145));
-	Game->AddPart(this, HeadPivot, ELWShape::Sphere, FVector(0, 0, 18), NoRot, FVector(50), Snow, ELWMat::Snow);
-	Game->AddPart(this, HeadPivot, ELWShape::Sphere, FVector(22, -9, 24), NoRot, FVector(7), LWCol::Soot, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Sphere, FVector(22, 9, 24), NoRot, FVector(7), LWCol::Soot, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Cone, FVector(34, 0, 15), AlongX, FVector(8, 8, 24), LWCol::Carmine, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Cylinder, FVector(0, 0, 60), NoRot, FVector(38, 38, 42), LWCol::Fir, ELWMat::Wood);
-	Game->AddPart(this, HeadPivot, ELWShape::Cylinder, FVector(0, 0, 43), NoRot, FVector(40, 40, 7), LWCol::Brass, ELWMat::Brass, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Cube, FVector(21, 0, 40), NoRot, FVector(16, 34, 3), LWCol::Soot, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Cone, FVector(0, 0, 94), NoRot, FVector(12, 12, 28), LWCol::Carmine, ELWMat::Wood, false, false, false);
-
-	USceneComponent* Drum = Game->AddPivot(this, Fig, FVector(42, 0, 94), FRotator(-62.f, 0.f, 0.f));
-	Game->AddPart(this, Drum, ELWShape::Cylinder, FVector(0, 0, 0), NoRot, FVector(56, 56, 30), LWCol::Carmine, ELWMat::Wood);
-	Game->AddPart(this, Drum, ELWShape::Cylinder, FVector(0, 0, 16), NoRot, FVector(50, 50, 2), LWCol::Ivory, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, Drum, ELWShape::Cylinder, FVector(0, 0, 14), NoRot, FVector(59, 59, 4), LWCol::Brass, ELWMat::Brass, false, false, false);
-	Game->AddPart(this, Drum, ELWShape::Cylinder, FVector(0, 0, -14), NoRot, FVector(59, 59, 4), LWCol::Brass, ELWMat::Brass, false, false, false);
+	USceneComponent* Drum = Game->AddPivot(this, Fig, FVector(46, 0, 80), FRotator(-62.f, 0.f, 0.f));
+	Game->AddPart(this, Drum, ELWShape::Cylinder, FVector(0, 0, 0), NoRot, FVector(48, 48, 24), LWCol::Carmine, ELWMat::Wood);
+	Game->AddPart(this, Drum, ELWShape::Cylinder, FVector(0, 0, 13), NoRot, FVector(43, 43, 2), LWCol::Ivory, ELWMat::Wood, false, false, false);
+	Game->AddPart(this, Drum, ELWShape::Cylinder, FVector(0, 0, 11), NoRot, FVector(51, 51, 4), LWCol::Brass, ELWMat::Brass, false, false, false);
+	Game->AddPart(this, Drum, ELWShape::Cylinder, FVector(0, 0, -11), NoRot, FVector(51, 51, 4), LWCol::Brass, ELWMat::Brass, false, false, false);
 
 	for (int32 Side = -1; Side <= 1; Side += 2)
 	{
-		USceneComponent* Arm = Game->AddPivot(this, Fig, FVector(4, Side * 38.f, 124));
-		Game->AddPart(this, Arm, ELWShape::Cube, FVector(47, 0, 0), NoRot, FVector(94, 5, 5), LWCol::Soot, ELWMat::Wood);
-		Game->AddPart(this, Arm, ELWShape::Sphere, FVector(96, 0, 0), NoRot, FVector(13), LWCol::Ivory, ELWMat::Wood, false, false, false);
-		(Side < 0 ? ArmL : ArmR) = Arm;
+		USceneComponent* Arm = Side < 0 ? ArmL : ArmR;
+		Game->AddPart(this, Arm, ELWShape::Cube, FVector(20, Side * 46.f, 32), NoRot, FVector(44, 4, 4), LWCol::Soot, ELWMat::Wood, false, false, false);
+		Game->AddPart(this, Arm, ELWShape::Sphere, FVector(43, Side * 46.f, 32), NoRot, FVector(11), LWCol::Ivory, ELWMat::Wood, false, false, false);
 	}
 }
 
 void ALWSnowman::BuildUsher()
 {
-	const FLinearColor Snow = LWCol::Snow;
-	Game->AddPart(this, Fig, ELWShape::Sphere, FVector(0, 0, 78), NoRot, FVector(156), Snow, ELWMat::Snow);
-	Game->AddPart(this, Fig, ELWShape::Sphere, FVector(0, 0, 178), NoRot, FVector(118), Snow, ELWMat::Snow);
-	Game->AddPart(this, Fig, ELWShape::Cylinder, FVector(0, 0, 172), NoRot, FVector(126, 126, 58), LWCol::Fir, ELWMat::Wood);
-	Game->AddPart(this, Fig, ELWShape::Cube, FVector(61, 0, 174), NoRot, FVector(6, 30, 46), LWCol::Ivory, ELWMat::Wood, false, false, false);
-	for (int32 i = 0; i < 3; ++i)
-	{
-		Game->AddPart(this, Fig, ELWShape::Sphere, FVector(65, 0, 190 - i * 16.f), NoRot, FVector(9), LWCol::Brass, ELWMat::Brass, false, false, false);
-	}
-	Game->AddPart(this, Fig, ELWShape::Cube, FVector(0, -58, 208), NoRot, FVector(32, 28, 8), LWCol::Brass, ELWMat::Brass, false, false, false);
-	Game->AddPart(this, Fig, ELWShape::Cube, FVector(0, 58, 208), NoRot, FVector(32, 28, 8), LWCol::Brass, ELWMat::Brass, false, false, false);
+	const FLWRig Rig = Game->AddChar(this, Fig, ELWChar::Snowman, FVector::ZeroVector, NoRot, 1.1f, TEXT("SpruceMint"), LWCol::Carmine);
+	HeadPivot = Rig.Bone(TEXT("Head"));
+	ArmL = Rig.Bone(TEXT("ArmL"));
+	ArmR = Rig.Bone(TEXT("ArmR"));
 
-	HeadPivot = Game->AddPivot(this, Fig, FVector(0, 0, 228));
-	Game->AddPart(this, HeadPivot, ELWShape::Sphere, FVector(0, 0, 30), NoRot, FVector(78), Snow, ELWMat::Snow);
-	Game->AddPart(this, HeadPivot, ELWShape::Sphere, FVector(35, -14, 38), NoRot, FVector(10), LWCol::Soot, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Sphere, FVector(35, 14, 38), NoRot, FVector(10), LWCol::Soot, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Cone, FVector(50, 0, 26), AlongX, FVector(12, 12, 32), LWCol::Carmine, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Cylinder, FVector(0, 0, 62), NoRot, FVector(92, 92, 5), LWCol::Fir, ELWMat::Wood);
-	Game->AddPart(this, HeadPivot, ELWShape::Cylinder, FVector(0, 0, 92), NoRot, FVector(58, 58, 58), LWCol::Fir, ELWMat::Wood);
-	Game->AddPart(this, HeadPivot, ELWShape::Cylinder, FVector(0, 0, 70), NoRot, FVector(60, 60, 12), LWCol::Carmine, ELWMat::Wood, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Cylinder, FVector(0, 0, 121.3f), NoRot, FVector(50, 50, 1), LWCol::Brass, ELWMat::Brass, false, false, false);
-	Game->AddPart(this, HeadPivot, ELWShape::Cylinder, FVector(0, 0, 121.8f), NoRot, FVector(40, 40, 1), LWCol::Carmine, ELWMat::Wood, false, false, false);
-
+	USceneComponent* Body = Rig.Bone(TEXT("Body"));
 	for (int32 Side = -1; Side <= 1; Side += 2)
 	{
-		USceneComponent* Arm = Game->AddPivot(this, Fig, FVector(0, Side * 68.f, 200));
-		Game->AddPart(this, Arm, ELWShape::Cube, FVector(0, 0, -36), NoRot, FVector(18, 18, 72), LWCol::Fir, ELWMat::Wood);
-		Game->AddPart(this, Arm, ELWShape::Sphere, FVector(0, 0, -78), NoRot, FVector(24), Snow, ELWMat::Snow, false, false, false);
-		(Side < 0 ? ArmL : ArmR) = Arm;
+		Game->AddPart(this, Body, ELWShape::Cube, FVector(0, Side * 36.f, 84), NoRot, FVector(30, 26, 7), LWCol::Brass, ELWMat::Brass, false, false, false);
 	}
 }
 
@@ -427,23 +395,23 @@ void ALWSnowman::UpdatePose(float Dt)
 
 	if (Kind == ELWKind::Drummer)
 	{
-		float PitchL = FMath::Lerp(-40.f, 76.f, PoseAlpha);
-		float PitchR = PitchL;
+		float Beat = 0.f;
 		if (Mode == EMode::Move || Mode == EMode::Dormant)
 		{
-			PitchL += 9.f * FMath::Sin(Time * 15.f);
-			PitchR += 9.f * FMath::Sin(Time * 15.f + PI);
+			Beat = 9.f * FMath::Sin(Time * 15.f);
 		}
-		ArmL->SetRelativeRotation(FRotator(PitchL, -20.f * PoseAlpha, 0.f));
-		ArmR->SetRelativeRotation(FRotator(PitchR, 20.f * PoseAlpha, 0.f));
+		const float Lift = FMath::Lerp(-34.f, 58.f, PoseAlpha);
+		const float Reach = FMath::Lerp(52.f, 8.f, PoseAlpha);
+		ArmL->SetRelativeRotation(FRotator(0.f, Reach, Lift + Beat));
+		ArmR->SetRelativeRotation(FRotator(0.f, -Reach, -(Lift - Beat)));
 		const float Thin = 1.f - 0.06f * PoseAlpha;
 		Fig->SetRelativeScale3D(FVector(Worn * Thin, Worn * Thin, Worn * Rise * Stretch * (1.f + 0.10f * PoseAlpha)));
 	}
 	else
 	{
-		HeadPivot->SetRelativeRotation(FRotator(-64.f * PoseAlpha, 0.f, 0.f));
-		ArmL->SetRelativeRotation(FRotator(55.f * PoseAlpha, 0.f, 0.f));
-		ArmR->SetRelativeRotation(FRotator(55.f * PoseAlpha, 0.f, 0.f));
+		HeadPivot->SetRelativeRotation(FRotator(-58.f * PoseAlpha, 0.f, 0.f));
+		ArmL->SetRelativeRotation(FRotator(0.f, -60.f * PoseAlpha, -20.f * PoseAlpha));
+		ArmR->SetRelativeRotation(FRotator(0.f, 60.f * PoseAlpha, 20.f * PoseAlpha));
 		if (Mode == EMode::Attack)
 		{
 			Spin->SetRelativeRotation(FRotator(-RollAngle, 0.f, 0.f));

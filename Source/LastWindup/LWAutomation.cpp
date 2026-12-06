@@ -3,9 +3,11 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "LWPlayer.h"
+#include "LWSettings.h"
 #include "LWSnowman.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -18,6 +20,9 @@ namespace
 {
 	int32 GAutoRuns = 0;
 	FString GAutoLog;
+	int32 GProbeFrame = 0;
+	FString GProbeLine;
+	FString GProbeRaw;
 
 	const TCHAR* LessonNames[] = { TEXT("walk"), TEXT("shoot"), TEXT("latch"), TEXT("slide"), TEXT("drummer"), TEXT("usher"), TEXT("footlights"), TEXT("clock") };
 
@@ -127,6 +132,7 @@ void ALWGameMode::TickAutomation(float Dt)
 	case ELWAuto::Bench: AutoBench(Dt); break;
 	case ELWAuto::Restart: AutoRestart(Dt); break;
 	case ELWAuto::Rehearsal: AutoRehearsal(Dt); break;
+	case ELWAuto::Tour: AutoTour(Dt); break;
 	default: break;
 	}
 }
@@ -419,4 +425,81 @@ void ALWGameMode::AutoRehearsal(float Dt)
 	default:
 		break;
 	}
+}
+
+void ALWGameMode::AutoTour(float Dt)
+{
+	if (GProbeFrame > 0)
+	{
+		APlayerController* PC = GetWorld()->GetFirstPlayerController();
+		GProbeLine += bPausedByMenu ? TEXT("P") : TEXT("-");
+		GProbeRaw += PC->WasInputKeyJustPressed(EKeys::Escape) ? TEXT("j") : (PC->IsInputKeyDown(EKeys::Escape) ? TEXT("d") : TEXT("."));
+		FSlateApplication& Slate = FSlateApplication::Get();
+		if (GProbeFrame >= 10 && GProbeFrame <= 30)
+		{
+			Slate.ProcessKeyDownEvent(FKeyEvent(EKeys::Escape, FModifierKeysState(), 0, true, 0, 0));
+		}
+		if (GProbeFrame == 32 || GProbeFrame == 48)
+		{
+			Slate.ProcessKeyUpEvent(FKeyEvent(EKeys::Escape, FModifierKeysState(), 0, false, 0, 0));
+		}
+		if (GProbeFrame == 45)
+		{
+			Slate.ProcessKeyDownEvent(FKeyEvent(EKeys::Escape, FModifierKeysState(), 0, false, 0, 0));
+		}
+		if (++GProbeFrame > 70)
+		{
+			GAutoLog += FString::Printf(TEXT("Esc held 32 frames, then tapped at 45. pause per frame:\n%s\n%s\n"), *GProbeLine, *GProbeRaw);
+			SaveReport(TEXT("tour.txt"), GAutoLog);
+			Quit();
+		}
+		return;
+	}
+	if (GAutoRuns == 0)
+	{
+		if (AutoStepAt(1.5f))
+		{
+			++GAutoRuns;
+			OpenRehearsal();
+		}
+		return;
+	}
+	if (!AutoStepAt(1.5f + AutoStep * 1.3f))
+	{
+		return;
+	}
+
+	if (GAutoRuns == 1)
+	{
+		static const int32 Moves[] = { 1, 1, 1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1 };
+		const int32 Index = AutoStep - 1;
+		if (State == ELWState::Won || Index >= int32(UE_ARRAY_COUNT(Moves)))
+		{
+			GAutoLog += FString::Printf(TEXT("rehearsal ended in: %s\n"), State == ELWState::Won ? TEXT("won") : TEXT("NOT won"));
+			++GAutoRuns;
+			OpenStage();
+			return;
+		}
+		SkipLesson(Moves[Index]);
+		GAutoLog += FString::Printf(TEXT("arrow %+d -> lesson %d at x=%.0f\n"), Moves[Index], GetLessonNumber(), Hero->GetActorLocation().X);
+		Shot(*FString::Printf(TEXT("t_lesson_%02d"), AutoStep));
+		return;
+	}
+
+	static const int32 Moves[] = { 1, 1, 1, -1, 1, 1, 1, -1, 1, 1 };
+	const int32 Index = AutoStep - 1;
+	if (Index < int32(UE_ARRAY_COUNT(Moves)))
+	{
+		TourStep(Moves[Index]);
+		const FVector At = Hero->GetActorLocation();
+		GAutoLog += FString::Printf(TEXT("arrow %+d -> stop %d at (%.0f, %.0f, %.0f), snowmen %d\n"), Moves[Index], TourStop + 1, At.X, At.Y, At.Z, AliveCount());
+		Shot(*FString::Printf(TEXT("t_stop_%02d"), AutoStep));
+		return;
+	}
+	LWSettings::bInvincible = true;
+	Hero->Hurt(999.f, Hero->GetActorLocation() + FVector(100.f, 0.f, 0.f), TEXT("cause_drummer"));
+	GAutoLog += FString::Printf(TEXT("G on, hit for 999: health %d, state %s\n"), FMath::RoundToInt(GetHeroHealth()), State == ELWState::Playing ? TEXT("playing") : TEXT("NOT playing"));
+	LWSettings::bInvincible = false;
+	GProbeFrame = 1;
+	FSlateApplication::Get().ProcessKeyDownEvent(FKeyEvent(EKeys::Escape, FModifierKeysState(), 0, false, 0, 0));
 }

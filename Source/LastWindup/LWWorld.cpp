@@ -781,9 +781,11 @@ void ALWGameMode::BuildLoft()
 	AddPart(Dressing, SnowDrum, ELWShape::Cube, FVector(0.f, 240.f, 30.f), NoRot, FVector(8.f, 8.f, 80.f), LWCol::Brass, ELWMat::Brass, false, false, false);
 
 	King = SpawnProp(M(9.75f, 0.f, 10.4f));
-	Decal(King, nullptr, TEXT("T_King"), FVector::ZeroVector, NoRot, 330.f, 330.f, FLinearColor::White, 0.f, false);
-	AddPart(King, nullptr, ELWShape::Cube, FVector(6.f, 0.f, 0.f), NoRot, FVector(8.f, 9.f, 300.f), LWCol::Raw, ELWMat::Raw, false, false, false);
-	AddPart(King, nullptr, ELWShape::Cube, FVector(6.f, 0.f, 60.f), NoRot, FVector(8.f, 220.f, 9.f), LWCol::Raw, ELWMat::Raw, false, false, false);
+	AddChar(King, nullptr, ELWChar::King, FVector(0.f, 0.f, -165.f), FRotator(0.f, 180.f, 0.f), 1.25f);
+	for (const float Side : { -1.f, 1.f })
+	{
+		AddChar(King, nullptr, ELWChar::Mouse, FVector(30.f, Side * 190.f, -165.f), FRotator(0.f, 180.f - Side * 18.f, 0.f), 1.1f);
+	}
 
 	for (int32 Index = 0; Index < 44; ++Index)
 	{
@@ -860,37 +862,6 @@ void ALWGameMode::BuildDoll()
 		return;
 	}
 	TGuardValue<bool> Grain(bGrainOnMovers, true);
-	auto Part = [this](USceneComponent* Parent, ELWShape Shape, const FVector& Loc, const FVector& Size, const FLinearColor& Color, ELWMat Mat)
-	{
-		AddPart(Doll, Parent, Shape, Loc, NoRot, Size, Color, Mat, false, false, true);
-	};
-	for (const float Side : { -1.f, 1.f })
-	{
-		Part(nullptr, ELWShape::Cube, FVector(0.f, Side * 11.f, 52.f), FVector(16.f, 16.f, 68.f), LWCol::Ivory, ELWMat::Wood);
-		Part(nullptr, ELWShape::Cube, FVector(3.f, Side * 11.f, 11.f), FVector(24.f, 18.f, 22.f), LWCol::Soot, ELWMat::Wood);
-	}
-	DollWaist = AddPivot(Doll, nullptr, FVector(0.f, 0.f, 86.f));
-	Part(DollWaist, ELWShape::Cube, FVector(0.f, 0.f, 30.f), FVector(30.f, 44.f, 60.f), LWCol::Carmine, ELWMat::Wood);
-	Part(DollWaist, ELWShape::Cube, FVector(0.f, 0.f, 3.f), FVector(32.f, 46.f, 7.f), LWCol::Soot, ELWMat::Wood);
-	Part(DollWaist, ELWShape::Cube, FVector(15.5f, 0.f, 32.f), FVector(1.5f, 9.f, 50.f), LWCol::Ivory, ELWMat::Wood);
-	for (int32 Button = 0; Button < 3; ++Button)
-	{
-		Part(DollWaist, ELWShape::Sphere, FVector(16.5f, 0.f, 16.f + Button * 16.f), FVector(5.5f), LWCol::Brass, ELWMat::Brass);
-	}
-	for (const float Side : { -1.f, 1.f })
-	{
-		Part(DollWaist, ELWShape::Cube, FVector(0.f, Side * 29.f, 32.f), FVector(13.f, 13.f, 50.f), LWCol::Carmine, ELWMat::Wood);
-		Part(DollWaist, ELWShape::Cube, FVector(0.f, Side * 29.f, 2.f), FVector(12.f, 12.f, 12.f), LWCol::Ivory, ELWMat::Wood);
-		Part(DollWaist, ELWShape::Cube, FVector(0.f, Side * 29.f, 61.f), FVector(16.f, 18.f, 5.f), LWCol::Brass, ELWMat::Brass);
-	}
-	Part(DollWaist, ELWShape::Cube, FVector(0.f, 0.f, 78.f), FVector(30.f, 30.f, 34.f), LWCol::Ivory, ELWMat::Wood);
-	Part(DollWaist, ELWShape::Cube, FVector(13.f, 0.f, 66.f), FVector(10.f, 22.f, 9.f), LWCol::Ivory, ELWMat::Wood);
-	Part(DollWaist, ELWShape::Cube, FVector(16.f, 0.f, 73.f), FVector(3.f, 24.f, 4.f), LWCol::Soot, ELWMat::Wood);
-	for (const float Side : { -1.f, 1.f })
-	{
-		Part(DollWaist, ELWShape::Cube, FVector(15.5f, Side * 7.f, 83.f), FVector(2.f, 5.f, 6.f), LWCol::Soot, ELWMat::Wood);
-	}
-	Part(DollWaist, ELWShape::Cylinder, FVector(0.f, 0.f, 97.f), FVector(34.f, 34.f, 5.f), LWCol::Brass, ELWMat::Brass);
-	Part(DollWaist, ELWShape::Cylinder, FVector(0.f, 0.f, 112.f), FVector(31.f, 31.f, 26.f), LWCol::Fir, ELWMat::Wood);
-	Part(DollWaist, ELWShape::Sphere, FVector(0.f, 0.f, 129.f), FVector(10.f), LWCol::Carmine, ELWMat::Wood);
+	const FLWRig Rig = AddChar(Doll, nullptr, ELWChar::Nutcracker, FVector::ZeroVector, NoRot, 0.78f);
+	DollWaist = Rig.Bone(TEXT("Body"));
 }

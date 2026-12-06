@@ -1,7 +1,8 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "InputCoreTypes.h"
 #include "LWTypes.h"
 #include "LWGameMode.generated.h"
 
@@ -24,7 +25,7 @@ enum class ELWPhase : uint8 { Corridor, Arena, ToBridge, Finale, Done };
 
 enum class ELWLesson : uint8 { Walk, Shoot, Latch, Slide, Drummer, Usher, Footlights, Clock, Count };
 
-enum class ELWAuto : uint8 { Off, Shots, Bench, Restart, Rehearsal };
+enum class ELWAuto : uint8 { Off, Shots, Bench, Restart, Rehearsal, Tour };
 
 struct FLWChip
 {
@@ -47,6 +48,14 @@ struct FLWPatch
 	TWeakObjectPtr<UStaticMeshComponent> Mound;
 };
 
+struct FLWRig
+{
+	USceneComponent* Root = nullptr;
+	TMap<FName, USceneComponent*> Bones;
+
+	USceneComponent* Bone(const TCHAR* Name) const { return Bones.FindRef(Name); }
+};
+
 UCLASS()
 class ALWGameMode : public AGameModeBase
 {
@@ -63,6 +72,8 @@ public:
 		const FVector& SizeCm, const FLinearColor& Color, ELWMat Mat, bool bCollide = false, bool bStatic = false, bool bShadow = true);
 	USceneComponent* AddPivot(AActor* Into, USceneComponent* Parent, const FVector& Loc, const FRotator& Rot = FRotator::ZeroRotator);
 	UMaterialInterface* GetMat(const FLinearColor& Color, ELWMat Mat, float GlowOverride = -1.f, bool bGrain = false);
+	FLWRig AddChar(AActor* Into, USceneComponent* Parent, ELWChar Char, const FVector& Loc, const FRotator& Rot, float Scale,
+		const TCHAR* Repaint = nullptr, const FLinearColor& RepaintTo = FLinearColor::White);
 
 	ELWState GetState() const { return State; }
 	bool IsPaused() const { return bPausedByMenu; }
@@ -160,6 +171,7 @@ private:
 	void AddGear(const FVector& Loc, float Diameter);
 	void BuildDrawbridge(const FVector& Hinge);
 	void BuildClockFace(const FVector& Centre);
+	UStaticMesh* CharMesh(const FString& Name);
 
 	void TickInput();
 	void TickDirector(float Dt);
@@ -177,6 +189,7 @@ private:
 	void AutoBench(float Dt);
 	void AutoRestart(float Dt);
 	void AutoRehearsal(float Dt);
+	void AutoTour(float Dt);
 	void AutoMove(const FVector& Loc, float Yaw, float Pitch);
 	bool AutoStepAt(float Time);
 	void AutoFight(float Dt);
@@ -195,6 +208,8 @@ private:
 	void StartFinale();
 	void StartLesson(ELWLesson NewLesson);
 	void FinishRehearsal();
+	void SkipLesson(int32 Dir);
+	void TourStep(int32 Dir);
 	void OnLatch(ALWLatch* Latch);
 	void ArmLatches(ELWLatch Mechanism, bool bArmed);
 	FVector LatchLocation(ELWLatch Mechanism) const;
@@ -210,6 +225,7 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> CylinderMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> SphereMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> ConeMesh;
+	UPROPERTY() TMap<FName, TObjectPtr<UStaticMesh>> CharMeshes;
 	UPROPERTY() TObjectPtr<UMaterialInterface> StageMaterial;
 	UPROPERTY() TObjectPtr<UMaterialInterface> PaintMaterial;
 	UPROPERTY() TObjectPtr<UMaterialInterface> FallbackMaterial;
@@ -289,6 +305,8 @@ private:
 	bool bPausedByMenu = false;
 	bool bSettingsOpen = false;
 	float BridgeHintTimer = 0.f;
+	int32 TourStop = -1;
+	TSet<FKey> HeldKeys;
 
 	bool bRehearsal = false;
 	ELWLesson Lesson = ELWLesson::Walk;

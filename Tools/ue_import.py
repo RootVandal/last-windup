@@ -158,6 +158,7 @@ def make_paint_material():
 def main():
     import_files(os.path.join("tex", "*.png"), "/Game/Tex")
     import_files(os.path.join("audio", "*.wav"), "/Game/Audio")
+    import_files(os.path.join("chars", "*.fbx"), "/Game/Chars")
 
     for name in ("M_Calm", "M_Fight"):
         wave = unreal.load_asset("/Game/Audio/" + name)

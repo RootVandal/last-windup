@@ -1,4 +1,4 @@
-#include "LWHud.h"
+﻿#include "LWHud.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -143,6 +143,10 @@ public:
 			{
 				Rect(Pos, FVector2D(15, 26), Health <= 30.f ? FLinearColor(0.75f, 0.06f, 0.07f, 1.f) : Paper);
 			}
+		}
+		if (LWSettings::bInvincible)
+		{
+			Rect(PipAt + FVector2D(216, 9), FVector2D(8, 8), FLinearColor(0.85f, 0.6f, 0.2f, 0.9f));
 		}
 
 		if (Mode->IsFinale())
@@ -431,19 +435,7 @@ TSharedRef<SWidget> SLWHud::BuildPoster()
 	};
 
 	TSharedRef<SWidget> Content = SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-		[
-			MakeText(TEXT("poster_top"), 15, InkFir, TEXT("Bold"), 220)
-		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)
-		[
-			MakeRule(&FirBrush, 4.f)
-		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)
-		[
-			MakeRule(&FirBrush, 1.f)
-		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 16.f, 0.f, 0.f)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)
 		[
 			MakeText(TEXT("title1"), 74, InkCarmine, TEXT("Black"), -10)
 		]
@@ -454,22 +446,6 @@ TSharedRef<SWidget> SLWHud::BuildPoster()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 18.f, 0.f, 0.f)
 		[
 			MakeRule(&CarmineBrush, 2.f)
-		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 14.f, 0.f, 0.f)
-		[
-			MakeText(TEXT("poster_sub"), 19, InkFir, TEXT("Italic"), 20)
-		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 26.f, 0.f, 0.f)
-		[
-			MakeText(TEXT("cast1"), 18, InkFir, TEXT("Bold"), 30)
-		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 5.f, 0.f, 0.f)
-		[
-			MakeText(TEXT("cast2"), 16, InkFir, TEXT("Regular"), 20, 620.f)
-		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 5.f, 0.f, 0.f)
-		[
-			MakeText(TEXT("cast3"), 16, InkFir, TEXT("Regular"), 20)
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f, 0.f, 0.f)
 		[
@@ -493,7 +469,13 @@ TSharedRef<SWidget> SLWHud::BuildPoster()
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)
 		[
-			MakeText(TEXT("rehearsal_sub"), 13, InkFir, TEXT("Italic"), 10)
+			MakeButton(TEXT("settings"), 17, &PlainButton, InkFir, [WeakGame]()
+			{
+				if (ALWGameMode* Mode = WeakGame.Get())
+				{
+					Mode->ToggleSettings();
+				}
+			})
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 20.f, 0.f, 0.f)
 		[

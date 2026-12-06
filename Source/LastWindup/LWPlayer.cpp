@@ -8,6 +8,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "LWGameMode.h"
+#include "LWSettings.h"
 
 using namespace LW;
 
@@ -170,10 +171,10 @@ void ALWPlayer::Tick(float DeltaSeconds)
 		PC->SetControlRotation(Look);
 		Sway = FMath::FInterpTo(Sway, FMath::Clamp(float(MouseX) * 0.5f, -4.f, 4.f), DeltaSeconds, 10.f);
 
-		const float Forward = (PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up) ? 1.f : 0.f)
-			- (PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down) ? 1.f : 0.f);
-		const float Right = (PC->IsInputKeyDown(EKeys::D) || PC->IsInputKeyDown(EKeys::Right) ? 1.f : 0.f)
-			- (PC->IsInputKeyDown(EKeys::A) || PC->IsInputKeyDown(EKeys::Left) ? 1.f : 0.f);
+		const float Forward = (PC->IsInputKeyDown(EKeys::W) ? 1.f : 0.f)
+			- (PC->IsInputKeyDown(EKeys::S) ? 1.f : 0.f);
+		const float Right = (PC->IsInputKeyDown(EKeys::D) ? 1.f : 0.f)
+			- (PC->IsInputKeyDown(EKeys::A) ? 1.f : 0.f);
 		const FRotator Yaw(0.f, Look.Yaw, 0.f);
 		AddMovementInput(Yaw.Vector(), Forward);
 		AddMovementInput(FRotationMatrix(Yaw).GetUnitAxis(EAxis::Y), Right);
@@ -289,7 +290,7 @@ void ALWPlayer::UpdateViewModel(float Dt, bool bMoving)
 void ALWPlayer::Hurt(float Damage, const FVector& From, const TCHAR* CauseKey)
 {
 	ALWGameMode* Game = GetWorld()->GetAuthGameMode<ALWGameMode>();
-	if (!Game || bGod || Health <= 0.f || Game->GetState() != ELWState::Playing)
+	if (!Game || bGod || LWSettings::bInvincible || Health <= 0.f || Game->GetState() != ELWState::Playing)
 	{
 		return;
 	}

@@ -242,6 +242,62 @@ void ALWGameMode::TickRehearsal(float Dt)
 	}
 }
 
+void ALWGameMode::SkipLesson(int32 Dir)
+{
+	static const FVector Marks[] = {
+		M(0.f, 0.f, 0.92f), M(6.f, 0.f, 0.92f), M(13.5f, 0.f, 0.92f), M(22.3f, 0.f, 0.92f),
+		M(30.6f, 0.f, 0.92f), M(30.6f, 0.f, 0.92f), M(33.f, 0.f, 0.92f), M(36.f, 0.f, 0.92f),
+	};
+	static const float Yaws[] = { 0.f, 0.f, 35.f, 0.f, 0.f, 0.f, -54.f, 0.f };
+
+	if (!Hero || State != ELWState::Playing)
+	{
+		return;
+	}
+	if (Dir > 0 && Lesson == ELWLesson::Clock)
+	{
+		FinishRehearsal();
+		return;
+	}
+	const ELWLesson Next = ELWLesson(FMath::Max(0, int32(Lesson) + Dir));
+	const bool bTargetAlive = LessonTarget.IsValid() && LessonTarget->IsAlive();
+	const bool bKeepDummy = bTargetAlive && Lesson <= ELWLesson::Shoot && Next <= ELWLesson::Shoot;
+	if (bTargetAlive && !bKeepDummy)
+	{
+		LessonTarget->Crumble();
+	}
+	if (Next <= ELWLesson::Shoot && !bKeepDummy)
+	{
+		if (ALWSnowman* Dummy = SpawnSnowman(ELWKind::Drummer, DummySpot, 180.f, false, true, true))
+		{
+			Dummy->SetPassive(true);
+			LessonTarget = Dummy;
+		}
+	}
+	if (Next <= ELWLesson::Latch)
+	{
+		bBridgeDown = false;
+		bBridgeLanded = false;
+		bLinksDirty = true;
+		BridgeT = 0.f;
+		if (Bridge)
+		{
+			Bridge->SetActorRotation(FRotator(86.f, 0.f, 0.f));
+		}
+		ArmLatches(ELWLatch::Bridge, true);
+	}
+	else if (!bBridgeDown)
+	{
+		bBridgeDown = true;
+		ArmLatches(ELWLatch::Bridge, false);
+	}
+	HeatLeft = 0.f;
+
+	AutoMove(Marks[int32(Next)], Yaws[int32(Next)], 0.f);
+	StartLesson(Next);
+	Sfx2D(ELWSfx::Tick, 0.6f, 1.2f);
+}
+
 void ALWGameMode::FinishRehearsal()
 {
 	Phase = ELWPhase::Done;

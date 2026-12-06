@@ -10,6 +10,8 @@ enum class ELWState : uint8 { Menu, Playing, Bow, Won, Lost };
 
 enum class ELWKind : uint8 { Drummer, Usher };
 
+enum class ELWChar : uint8 { Nutcracker, Snowman, King, Mouse };
+
 enum class ELWSfx : uint8
 {
 	Shot, Hit, Kill, Throw, Drum, Creak, Charge, Latch, Mech, Thud, Hurt, Melt, Build, Tick, Chime, Win, Lose, Curtain, Chip, Slide,

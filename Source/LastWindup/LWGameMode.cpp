@@ -113,6 +113,10 @@ void ALWGameMode::BeginPlay()
 	{
 		AutoMode = ELWAuto::Rehearsal;
 	}
+	else if (HasSwitch(TEXT("LWTour")))
+	{
+		AutoMode = ELWAuto::Tour;
+	}
 	bRehearsal = GRehearsal || AutoMode == ELWAuto::Rehearsal;
 
 	StageMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Mat/M_Stage.M_Stage"));
@@ -478,10 +482,29 @@ void ALWGameMode::TickInput()
 	{
 		return;
 	}
-	const bool bEnter = PC->WasInputKeyJustPressed(EKeys::Enter);
-	const bool bConfirm = bEnter || PC->WasInputKeyJustPressed(EKeys::SpaceBar);
-	const bool bEscape = PC->WasInputKeyJustPressed(EKeys::Escape);
-	const bool bAgain = PC->WasInputKeyJustPressed(EKeys::R);
+	auto Tapped = [this, PC](const FKey& Key)
+	{
+		const bool bDown = PC->IsInputKeyDown(Key);
+		const bool bWasDown = HeldKeys.Contains(Key);
+		if (bDown)
+		{
+			HeldKeys.Add(Key);
+		}
+		else
+		{
+			HeldKeys.Remove(Key);
+		}
+		return bDown && !bWasDown && PC->WasInputKeyJustPressed(Key);
+	};
+	const bool bEnter = Tapped(EKeys::Enter);
+	const bool bSpace = Tapped(EKeys::SpaceBar);
+	const bool bConfirm = bEnter || bSpace;
+	const bool bEscape = Tapped(EKeys::Escape);
+	const bool bAgain = Tapped(EKeys::R);
+	const bool bPauseKey = Tapped(EKeys::P);
+	const bool bNext = Tapped(EKeys::Right);
+	const bool bBack = Tapped(EKeys::Left);
+	const bool bGodKey = Tapped(EKeys::G);
 
 	switch (State)
 	{
@@ -496,13 +519,26 @@ void ALWGameMode::TickInput()
 		}
 		break;
 	case ELWState::Playing:
-		if (bEscape || PC->WasInputKeyJustPressed(EKeys::P))
+		if (bEscape || bPauseKey)
 		{
 			TogglePause();
 		}
 		else if (bPausedByMenu && bAgain)
 		{
 			Restart(false);
+		}
+		else if (!bPausedByMenu && bNext)
+		{
+			bRehearsal ? SkipLesson(1) : TourStep(1);
+		}
+		else if (!bPausedByMenu && bBack)
+		{
+			bRehearsal ? SkipLesson(-1) : TourStep(-1);
+		}
+		else if (bGodKey)
+		{
+			LWSettings::bInvincible = !LWSettings::bInvincible;
+			Sfx2D(ELWSfx::Tick, 0.8f, LWSettings::bInvincible ? 1.3f : 0.8f);
 		}
 		break;
 	case ELWState::Won:
@@ -573,6 +609,54 @@ void ALWGameMode::StartFinale()
 	SetObjective(TEXT("obj_wind"));
 	ArmLatches(ELWLatch::Clock, true);
 	Sfx2D(ELWSfx::Latch, 0.7f);
+}
+
+void ALWGameMode::TourStep(int32 Dir)
+{
+	struct FStop
+	{
+		FVector Loc;
+		float Yaw;
+		float Pitch;
+		int32 Act;
+	};
+	static const FStop Stops[] = {
+		{ M(-3.f, -14.f, 0.92f), 0.f, 2.f, 0 },
+		{ M(3.6f, -14.6f, 0.92f), -60.f, 6.f, 0 },
+		{ M(20.4f, -12.6f, 0.92f), -38.f, 6.f, 1 },
+		{ M(3.2f, -3.f, 0.92f), 12.f, 4.f, 2 },
+		{ M(2.7f, 2.4f, 6.52f), 180.f, 5.f, 3 },
+		{ M(2.9f, 1.2f, 6.52f), 209.2f, -2.7f, 3 },
+	};
+	if (!Hero)
+	{
+		return;
+	}
+	TourStop = FMath::Clamp(TourStop + Dir, 0, int32(UE_ARRAY_COUNT(Stops)) - 1);
+	const FStop& Stop = Stops[TourStop];
+
+	if (Stop.Act >= 1)
+	{
+		bBridgeDown = true;
+	}
+	if (Stop.Act >= 2)
+	{
+		StartArena();
+	}
+	if (Stop.Act >= 3 && Phase != ELWPhase::Finale)
+	{
+		CrumbleAll();
+		BuildQueue.Reset();
+		bGateOpen = true;
+		if (PocketLight)
+		{
+			PocketLight->SetIntensity(6.5f);
+		}
+		StartFinale();
+	}
+	AutoMove(Stop.Loc, Stop.Yaw, Stop.Pitch);
+	Checkpoint = Stop.Loc;
+	Sfx2D(ELWSfx::Tick, 0.6f, 1.2f);
 }
 
 bool ALWGameMode::TickWinding(float Dt)
@@ -732,7 +816,7 @@ void ALWGameMode::TickBow(float Dt)
 	if (DollWaist)
 	{
 		const float Bend = FMath::Sin(FMath::Clamp((BowT - 2.1f) / 1.9f, 0.f, 1.f) * PI);
-		DollWaist->SetRelativeRotation(FRotator(-72.f * FMath::SmoothStep(0.f, 1.f, Bend), 0.f, 0.f));
+		DollWaist->SetRelativeRotation(FRotator(-46.f * FMath::SmoothStep(0.f, 1.f, Bend), 0.f, 0.f));
 	}
 	if (BowT > 4.1f && !bCurtainFalling)
 	{
